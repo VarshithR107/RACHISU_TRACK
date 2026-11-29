@@ -39,3 +39,6 @@ desktop.ini
 *.crdownload
 *.log
 *.err
+
+# === Playwright crawl output (contains personal data) ===
+.playwright-mcp/
