@@ -1,0 +1,3 @@
+[submodule "rachisu-app"]
+	path = rachisu-app
+	url = https://github.com/VarshithR107/rachisu-app.git

@@ -1,0 +1,41 @@
+# === Generated data / output (too large for git) ===
+cpwd_output/
+cpwd_profile/
+cpwd_profile_docs/
+
+# === Python ===
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+
+# === Node ===
+node_modules/
+.next/
+.turbo/
+
+# === Backups ===
+*.bak
+*.bak_*
+
+# === IDE / editor ===
+.claude/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# === OS ===
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === Misc ===
+*.crdownload
+*.log
+*.err

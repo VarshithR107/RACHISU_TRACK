@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CPWD Tender Tracker</title>
+<style>
+  :root {
+    --nav: #0f172a; --bg: #f1f5f9; --card: #ffffff; --line: #e2e8f0;
+    --ink: #0f172a; --muted: #64748b; --accent: #ea580c;
+    --ongoing: #16a34a; --opened: #2563eb; --completed: #64748b; --danger: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+         background: var(--bg); color: var(--ink); font-size: 14px; }
+  header { background: var(--nav); color: #fff; padding: 14px 22px; display: flex;
+           align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; font-weight: 650; letter-spacing: .2px; }
+  header .sub { color: #94a3b8; font-size: 12px; }
+  header .spacer { flex: 1; }
+  .meta { font-size: 12px; color: #cbd5e1; text-align: right; line-height: 1.5; }
+  button { font: inherit; cursor: pointer; border: none; border-radius: 8px; }
+  .btn-refresh { background: var(--accent); color: #fff; padding: 9px 16px; font-weight: 600; }
+  .btn-refresh:disabled { opacity: .6; cursor: default; }
+  main { padding: 22px; max-width: 1400px; margin: 0 auto; }
+
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+          padding: 16px 18px; cursor: pointer; transition: box-shadow .15s, transform .05s;
+          border-left: 4px solid var(--muted); }
+  .tile:hover { box-shadow: 0 4px 14px rgba(15,23,42,.08); }
+  .tile.active { box-shadow: 0 0 0 2px var(--accent) inset; }
+  .tile .n { font-size: 28px; font-weight: 700; }
+  .tile .l { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+  .tile[data-b="all"] { border-left-color: var(--nav); }
+  .tile[data-b="ongoing"] { border-left-color: var(--ongoing); }
+  .tile[data-b="opened"] { border-left-color: var(--opened); }
+  .tile[data-b="completed"] { border-left-color: var(--completed); }
+
+  .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  .toolbar input, .toolbar select { font: inherit; padding: 9px 12px; border: 1px solid var(--line);
+          border-radius: 8px; background: #fff; }
+  .toolbar input#q { flex: 1; min-width: 220px; }
+  .count { color: var(--muted); font-size: 13px; }
+
+  .table-wrap { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+                overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 900px; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: #f8fafc; color: var(--muted); font-size: 12px; text-transform: uppercase;
+       letter-spacing: .4px; position: sticky; top: 0; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafcff; }
+  .work { max-width: 420px; }
+  .work .nm { font-weight: 550; }
+  .work .of { color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .nowrap { white-space: nowrap; }
+  .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tid { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 12px; color: var(--muted); }
+
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px;
+           font-weight: 600; white-space: nowrap; }
+  .b-ongoing { background: #dcfce7; color: #166534; }
+  .b-opened { background: #dbeafe; color: #1e40af; }
+  .b-completed { background: #e2e8f0; color: #334155; }
+  .b-cancel { background: #fee2e2; color: #991b1b; }
+
+  .empty { padding: 48px; text-align: center; color: var(--muted); }
+  .more { text-align: center; padding: 16px; }
+  .more button { background: #fff; border: 1px solid var(--line); padding: 9px 20px; color: var(--ink); }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+           background: var(--nav); color: #fff; padding: 11px 20px; border-radius: 10px;
+           box-shadow: 0 6px 20px rgba(0,0,0,.25); opacity: 0; transition: opacity .25s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .spin { display: inline-block; width: 13px; height: 13px; border: 2px solid rgba(255,255,255,.4);
+          border-top-color: #fff; border-radius: 50%; animation: sp .7s linear infinite; vertical-align: -2px; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  @media (max-width: 720px) { .tiles { grid-template-columns: repeat(2,1fr); } }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>CPWD Tender Tracker</h1>
+      <div class="sub">etender.cpwd.gov.in — ongoing · opened · completed</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="meta" id="meta">loading…</div>
+    <button class="btn-refresh" id="refreshBtn">↻ Refresh</button>
+  </header>
+
+  <main>
+    <div class="tiles" id="tiles">
+      <div class="tile active" data-b="all"><div class="n" id="c-all">–</div><div class="l">All tenders</div></div>
+      <div class="tile" data-b="ongoing"><div class="n" id="c-ongoing">–</div><div class="l">Ongoing (live)</div></div>
+      <div class="tile" data-b="opened"><div class="n" id="c-opened">–</div><div class="l">Opened (evaluation)</div></div>
+      <div class="tile" data-b="completed"><div class="n" id="c-completed">–</div><div class="l">Completed / awarded</div></div>
+    </div>
+
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Search work, office, NIT no, tender id, status…" />
+      <select id="sort">
+        <option value="close|asc">Closing date ↑ (soonest)</option>
+        <option value="close|desc">Closing date ↓ (latest)</option>
+        <option value="open|desc">Opening date ↓</option>
+        <option value="cost|desc">Estimated cost ↓ (highest)</option>
+        <option value="cost|asc">Estimated cost ↑ (lowest)</option>
+        <option value="id|desc">Tender ID ↓ (newest)</option>
+      </select>
+      <span class="count" id="count"></span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tender / NIT</th><th>Name of work</th><th class="num">Est. cost</th>
+            <th class="num">EMD</th><th class="nowrap">Bid closing</th><th class="nowrap">Bid opening</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div id="empty" class="empty" style="display:none">No tenders match.</div>
+      <div class="more" id="moreWrap" style="display:none"><button id="moreBtn">Load more</button></div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+const state = { bucket: 'all', q: '', sort: 'close', dir: 'asc', offset: 0, limit: 100, total: 0 };
+const $ = (id) => document.getElementById(id);
+const inr = (n) => n == null ? '' : '₹' + Number(n).toLocaleString('en-IN');
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function badge(bucket, status) {
+  let cls = 'b-' + bucket;
+  if (/cancel|withdraw|reject/i.test(status)) cls = 'b-cancel';
+  return `<span class="badge ${cls}">${esc(status || bucket)}</span>`;
+}
+
+async function loadSummary() {
+  const s = await (await fetch('/api/summary')).json();
+  for (const k of ['all', 'ongoing', 'opened', 'completed']) $('c-' + k).textContent = (s.counts[k] || 0).toLocaleString('en-IN');
+  const lr = s.lastRun;
+  let when = lr && lr.finished_at ? new Date(lr.finished_at).toLocaleString('en-IN') : '—';
+  $('meta').innerHTML = `Last updated<br><b>${when}</b>` + (lr && lr.status === 'error' ? ' ⚠' : '');
+  if (s.refreshing) setRefreshing(true);
+}
+
+async function loadTenders(reset) {
+  if (reset) { state.offset = 0; $('rows').innerHTML = ''; }
+  const p = new URLSearchParams({ bucket: state.bucket, q: state.q, sort: state.sort, dir: state.dir, limit: state.limit, offset: state.offset });
+  const data = await (await fetch('/api/tenders?' + p)).json();
+  state.total = data.total;
+  const tb = $('rows');
+  for (const r of data.rows) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><div class="tid">#${esc(r.tender_id)}</div><div>${esc(r.nit_no)}</div></td>
+      <td class="work"><div class="nm">${esc(r.name_of_work)}</div><div class="of">${esc(r.office)}</div></td>
+      <td class="num">${esc(r.est_cost_raw) || inr(r.est_cost_num)}</td>
+      <td class="num">${esc(r.emd_raw) || inr(r.emd_num)}</td>
+      <td class="nowrap">${esc(r.bid_close_raw)}</td>
+      <td class="nowrap">${esc(r.bid_open_raw)}</td>
+      <td>${badge(r.bucket, r.status)}</td>`;
+    tb.appendChild(tr);
+  }
+  state.offset += data.rows.length;
+  $('empty').style.display = state.total === 0 ? 'block' : 'none';
+  $('moreWrap').style.display = state.offset < state.total ? 'block' : 'none';
+  $('count').textContent = `${state.total.toLocaleString('en-IN')} tender${state.total === 1 ? '' : 's'}` +
+    (state.offset < state.total ? ` — showing ${state.offset}` : '');
+}
+
+// tiles = bucket filter
+document.querySelectorAll('.tile').forEach((t) => t.addEventListener('click', () => {
+  document.querySelectorAll('.tile').forEach((x) => x.classList.remove('active'));
+  t.classList.add('active');
+  state.bucket = t.dataset.b;
+  loadTenders(true);
+}));
+
+let qTimer;
+$('q').addEventListener('input', (e) => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = e.target.value.trim(); loadTenders(true); }, 250); });
+$('sort').addEventListener('change', (e) => { const [s, d] = e.target.value.split('|'); state.sort = s; state.dir = d; loadTenders(true); });
+$('moreBtn').addEventListener('click', () => loadTenders(false));
+
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2600); }
+function setRefreshing(on) {
+  const b = $('refreshBtn');
+  b.disabled = on;
+  b.innerHTML = on ? '<span class="spin"></span> Refreshing…' : '↻ Refresh';
+}
+
+$('refreshBtn').addEventListener('click', async () => {
+  const r = await fetch('/api/refresh', { method: 'POST' });
+  if (r.status === 409) return toast('A refresh is already running.');
+  setRefreshing(true);
+  toast('Scraping CPWD portal… this takes ~20–40s.');
+  const poll = setInterval(async () => {
+    const s = await (await fetch('/api/refresh/status')).json();
+    if (!s.running) {
+      clearInterval(poll);
+      setRefreshing(false);
+      toast(s.exitCode === 0 ? 'Refresh complete.' : 'Refresh finished with errors — see console.');
+      await loadSummary();
+      await loadTenders(true);
+    }
+  }, 2000);
+});
+
+loadSummary();
+loadTenders(true);
+</script>
+</body>
+</html>

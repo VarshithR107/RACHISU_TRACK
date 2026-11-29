@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rachisu design references</title>
+<style>
+:root { --bg:#f6f7f9; --surface:#fff; --ink:#15202b; --ink-2:#4a5866; --rule:#dde2e8; --blue:#1d4f91; --moss:#2f6b3b; --amber:#9a6200; --brick:#a33a2b; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0f151b; --surface:#17202a; --ink:#e6ebf0; --ink-2:#9aa8b5; --rule:#2a3642; --blue:#7fb0ef; --moss:#7cc28a; --amber:#e0a84a; --brick:#ef8a7a; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, "Segoe UI", sans-serif; }
+main { max-width:1180px; margin:0 auto; padding:32px 16px 64px; }
+h1 { font-size:28px; margin:0 0 6px; }
+h2 { font-size:20px; margin:40px 0 4px; padding-top:12px; border-top:2px solid var(--ink); }
+.lede, .sub { color:var(--ink-2); max-width:75ch; margin:0 0 16px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)); gap:16px; }
+.card { background:var(--surface); border:1px solid var(--rule); border-radius:8px; overflow:hidden; display:flex; flex-direction:column; }
+.card a.shot { display:block; aspect-ratio:16/10; overflow:hidden; border-bottom:1px solid var(--rule); background:var(--rule); }
+.card img { width:100%; height:100%; object-fit:cover; object-position:top; display:block; }
+.body { padding:12px 14px 14px; display:grid; gap:6px; }
+.body h3 { font-size:16px; margin:0; }
+.url { font-size:13px; color:var(--blue); word-break:break-all; }
+.lic { display:inline-block; font-size:12px; font-weight:600; padding:1px 8px; border-radius:99px; border:1px solid currentColor; width:fit-content; }
+.lic.mit { color:var(--moss); } .lic.check { color:var(--amber); } .lic.insp { color:var(--ink-2); } .lic.paid, .lic.none { color:var(--brick); }
+dl { margin:0; display:grid; gap:4px; font-size:14px; }
+dt { font-weight:600; } dd { margin:0 0 4px; color:var(--ink-2); }
+.links { font-size:13px; }
+table { width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--rule); font-size:14px; }
+th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--rule); vertical-align:top; }
+@media (max-width:600px) { .grid { grid-template-columns:1fr; } table { display:block; overflow-x:auto; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Design references for the Rachisu site office</h1>
+<p class="lede">Screenshots taken 29 Nov 2026 with a plain automated Chrome at 1440×900, sorted by what is useful for an internal construction-office app (dashboards, bills, approvals, stores, tenders). Click a picture for the full-page capture. Licences come from each project's published terms as I know them; check the repo before copying code.</p>
+
+<div id="out"></div>
+
+<h2>Could not inspect</h2>
+<p class="sub">These are listed so nothing is claimed that was not actually seen.</p>
+<table>
+<tr><th>Site</th><th>URL</th><th>What happened</th></tr>
+<tr><td>Lapa Ninja</td><td>https://www.lapa.ninja/</td><td>Cloudflare block page, HTTP 403</td></tr>
+<tr><td>Land-book</td><td>https://land-book.com/</td><td>Cloudflare "verify you are human", HTTP 403</td></tr>
+<tr><td>Behance</td><td>https://www.behance.net/ and /search/projects/construction dashboard</td><td>Refused the connection twice (ERR_HTTP_RESPONSE_CODE_FAILURE)</td></tr>
+<tr><td>Mobbin</td><td>https://mobbin.com/</td><td>Homepage only; the screen library needs an account</td></tr>
+<tr><td>Refero</td><td>https://refero.design/</td><td>Homepage only; searches like "Dashboard layouts with charts" need an account</td></tr>
+<tr><td>Screenlane</td><td>https://screenlane.com/</td><td>Now redirects to Page Flows, which is a paid trial</td></tr>
+<tr><td>SaaS Landing Page, dashboard section</td><td>https://saaslandingpage.com/dashboard/</td><td>WordPress login wall</td></tr>
+<tr><td>Cult UI blocks</td><td>https://www.cult-ui.com/blocks</td><td>404 because I guessed the link wrong; the site itself loads</td></tr>
+</table>
+</main>
+
+<script>
+const S = (id) => ({ img: id.startsWith('p') ? `picks/${id}.png` : `sites/${id}.png`, long: id.startsWith('p') ? `picks/${id}-long.png` : `sites/${id}-long.png` });
+const L = { mit: ['mit', 'Open source, MIT'], check: ['check', 'Free, own licence: check terms'], insp: ['insp', 'Inspiration only, copyrighted'], paid: ['paid', 'Paid / platform-locked'], none: ['none', 'Not usable'] };
+const groups = [
+ { title: 'Required: adopt in the app', sub: 'Open-source pieces that fit real screens in the app. Each one gets restyled to the drawing-sheet tokens; no purple, no glow.', items: [
+  { id:'p01-shadcn-dashboard', name:'shadcn/ui dashboard example', url:'https://ui.shadcn.com/examples/dashboard', lic:'mit',
+    good:'Stat cards that pair a figure with its trend and a one-line reason ("Down 20% this period, acquisition needs attention"). Dense, no decoration.',
+    take:'Stat card layout (label, figure, trend chip, footnote); the range toggle (Last 3 months / 30 days / 7 days).',
+    fit:'Dashboard: money owed, bills awaiting approval, cash this month, attendance today. Trend chip uses moss and brick only where it means good or bad.' },
+  { id:'p02-shadcn-tasks', name:'shadcn/ui tasks (data table)', url:'https://ui.shadcn.com/examples/tasks', lic:'mit',
+    good:'The best table pattern seen: text filter, faceted filters (Status, Priority) with counts, sortable headers, row menu, a view toggle and pagination.',
+    take:'Faceted filter buttons, column sort, per-row action menu, column visibility. Built on TanStack Table.',
+    fit:'Bills, running bills, GRNs, indents, payments and the 957-row tender list. Status and priority map to bill status and tender confidence.' },
+  { id:'p03-shadcn-blocks', name:'shadcn/ui blocks (dashboard-01, sidebar)', url:'https://ui.shadcn.com/blocks', lic:'mit',
+    good:'A complete app shell: grouped sidebar with sections, a "Quick create" action, header and content area.',
+    take:'Sidebar grouping and collapse-to-icons behaviour; the quick-create button at the top of the nav.',
+    fit:'The app rail at 1024 px and below: collapse to icons instead of squeezing labels. "Quick create" becomes "Record a bill" / "Mark attendance".' },
+  { id:'p04-shadcn-charts', name:'shadcn/ui charts', url:'https://ui.shadcn.com/charts', lic:'mit',
+    good:'Recharts wrapped with consistent tooltips, legends and theme variables; area, bar, line, pie, radial.',
+    take:'Area chart with range toggle; stacked bar; the tooltip style. Adds the recharts dependency.',
+    fit:'Cash in vs cash out by month, bill value by project, tender count by band. One chart per question, token colours.' },
+  { id:'p08-magic-animated-list', name:'Magic UI animated list', url:'https://magicui.design/docs/components/animated-list', lic:'mit',
+    good:'Events enter one at a time with icon, title and age. Calm when slowed down.',
+    take:'The list item shape and enter animation (motion), slowed and stopped under reduced motion.',
+    fit:'Dashboard "Recent activity" from the audit log: bill approved, payment made, new access request.' },
+  { id:'p06-magic-number-ticker', name:'Magic UI number ticker', url:'https://magicui.design/docs/components/number-ticker', lic:'mit',
+    good:'Counts up to a target once, tabular figures.',
+    take:'Count-up for dashboard figures, once on load, formatted with inr(). Off under reduced motion.',
+    fit:'The four stat cards only. Motion Primitives "animated number" is the same idea; pick one.' },
+  { id:'p11-acet-timeline', name:'Aceternity timeline', url:'https://ui.aceternity.com/components/timeline', lic:'check',
+    good:'Sticky date heading on the left, entries on the right, a line that fills as you scroll.',
+    take:'Sticky date column and entry layout. Drop the gradient beam; draw the line in --rule with a --blue fill.',
+    fit:'Project page: running bill history, measurement book, site events per project. Aceternity free components have their own terms.' },
+  { id:'p14-motion-transition-panel', name:'Motion Primitives transition panel', url:'https://motion-primitives.com/docs/transition-panel', lic:'mit',
+    good:'Tabs whose content slides and fades between states, so you can see what changed.',
+    take:'Enter and exit between tab panels (motion, short, respects reduced motion).',
+    fit:'Masters and settings tabs, project detail tabs. Tabs stay in the URL as today.' },
+  { id:'p15-coss-particles', name:'coss ui particles (was Origin UI)', url:'https://coss.com/ui/particles', lic:'mit',
+    good:'531 small form and control patterns: input groups, comboboxes, date pickers, file inputs, accordions.',
+    take:'Combobox for picking a project, vendor or material; input with unit suffix (kg, m³, ₹); date range picker.',
+    fit:'Bill entry, GRN, indent and attendance forms. Origin UI now redirects here.' },
+ ]},
+ { title: 'Inspiration: look, do not copy', sub: 'Useful for layout and density ideas. The work is copyrighted or sold, so nothing is taken from it directly.', items: [
+  { id:'p19-dribbble-construction', name:'Dribbble: construction dashboard', url:'https://dribbble.com/search/construction-dashboard', lic:'insp',
+    good:'Project cards with photo, progress and budget used together; site maps next to lists.',
+    take:'Idea only: progress bar and spent vs sanctioned on each project card.', fit:'Projects list and project cards.' },
+  { id:'p20-dribbble-erp', name:'Dribbble: ERP dashboard', url:'https://dribbble.com/search/erp-dashboard', lic:'insp',
+    good:'Dense ledgers with a summary strip above them; dark variants that keep contrast.',
+    take:'Idea only: summary strip above long tables.', fit:'GST, bank reconciliation and stores ledgers.' },
+  { id:'p17-hover-components', name:'Hover.dev components', url:'https://www.hover.dev/components', lic:'paid',
+    good:'Kanban boards and stats sections with clear drag affordances.',
+    take:'Idea only: drag handle and drop target styling.', fit:'Approvals board. Most components need the paid plan.' },
+  { id:'p18-21st-dashboard', name:'21st.dev templates', url:'https://21st.dev/community/templates?search=dashboard', lic:'check',
+    good:'"AI CRM dashboard" and admin-panel templates show the shell and table density.',
+    take:'Idea only; licence differs per template and many need a plan.', fit:'Overall shell density check.' },
+  { id:'p22-onepagelove-construction', name:'One Page Love: construction sites', url:'https://onepagelove.com/tag/construction', lic:'insp',
+    good:'Rockmaster and others: heavy condensed type, one strong colour, real site photos.',
+    take:'Idea only: confidence of the type on the sign-in print panel.', fit:'Sign-in and 404 pages, nothing else.' },
+ ]},
+ { title: 'Not needed for this app', sub: 'Reached and looked at, but they serve marketing sites, or they fight the design rules.', items: [
+  { id:'p07-magic-bento', name:'Magic UI bento grid', url:'https://magicui.design/docs/components/bento-grid', lic:'mit', good:'Feature showcase grid.', take:'Nothing.', fit:'A landing-page pattern; the dashboard needs a plain grid of stat cards, not cards inside cards.' },
+  { id:'p12-acet-bento', name:'Aceternity bento grid', url:'https://ui.aceternity.com/components/bento-grid', lic:'check', good:'Same as above.', take:'Nothing.', fit:'Same reason.' },
+  { id:'p09-magic-border-beam', name:'Magic UI border beam', url:'https://magicui.design/docs/components/border-beam', lic:'mit', good:'Moving light around a box.', take:'Nothing.', fit:'Decorative glow; the rules ban it on work screens.' },
+  { id:'p10-acet-sidebar', name:'Aceternity sidebar', url:'https://ui.aceternity.com/components/sidebar', lic:'check', good:'Expands on hover.', take:'Nothing; shadcn sidebar does this with keyboard support.', fit:'Hover-to-expand is awkward on touch and for site staff.' },
+  { id:'p05-shadcn-login', name:'shadcn login blocks', url:'https://ui.shadcn.com/blocks/login', lic:'mit', good:'Clean login.', take:'Nothing.', fit:'The app already has its own sign-in and access request.' },
+  { id:'02-threeui', name:'Three UI', url:'https://threeui.com/landing-pages?sort=recent', lic:'paid', good:'WebGL landing heroes.', take:'Nothing.', fit:'3D marketing heroes; no place in an office tool.' },
+  { id:'03-framer', name:'Framer templates', url:'https://www.framer.com/marketplace/templates/', lic:'paid', good:'Polished marketing sites.', take:'Nothing.', fit:'Only run on Framer; marketing sites.' },
+  { id:'04-webflow', name:'Webflow templates', url:'https://webflow.com/templates', lic:'paid', good:'Same.', take:'Nothing.', fit:'Only run on Webflow.' },
+  { id:'01-21st-templates', name:'21st.dev templates (home)', url:'https://21st.dev/community/templates', lic:'check', good:'Large gallery.', take:'See the dashboard search above.', fit:'Mostly portfolios and storefronts.' },
+  { id:'07-godly', name:'Godly', url:'https://godly.website/', lic:'insp', good:'Expressive web design.', take:'Nothing.', fit:'Art-directed sites.' },
+  { id:'08-awwwards', name:'Awwwards', url:'https://www.awwwards.com/', lic:'insp', good:'Award sites.', take:'Nothing.', fit:'Same.' },
+  { id:'09-onepagelove', name:'One Page Love (home)', url:'https://onepagelove.com/', lic:'insp', good:'One-page sites.', take:'See the construction tag above.', fit:'Marketing.' },
+  { id:'10-saaslandingpage', name:'SaaS Landing Page', url:'https://saaslandingpage.com/', lic:'insp', good:'Landing page sections.', take:'Nothing.', fit:'Marketing; the dashboard section is behind a login.' },
+  { id:'12-magicui', name:'Magic UI (home)', url:'https://magicui.design/', lic:'mit', good:'Library home.', take:'See picks above.', fit:'' },
+  { id:'11-aceternity', name:'Aceternity UI (home)', url:'https://ui.aceternity.com/', lic:'check', good:'Library home.', take:'See picks above.', fit:'' },
+  { id:'15-cultui', name:'Cult UI', url:'https://www.cult-ui.com/', lic:'mit', good:'Shows a kanban board demo.', take:'Possibly the kanban for the Approvals board; not inspected further.', fit:'' },
+  { id:'16-motion-primitives', name:'Motion Primitives (home)', url:'https://www.motion-primitives.com/', lic:'mit', good:'Library home.', take:'See transition panel above.', fit:'' },
+  { id:'18-eldora', name:'Eldora UI', url:'https://eldoraui.site/', lic:'mit', good:'Animated effects.', take:'Nothing.', fit:'Dark glow effects; overlaps Magic UI.' },
+  { id:'19-21st-components', name:'21st.dev components', url:'https://21st.dev/', lic:'check', good:'Component marketplace.', take:'Nothing specific.', fit:'Licence differs per item.' },
+  { id:'20-dribbble', name:'Dribbble (home)', url:'https://dribbble.com/', lic:'insp', good:'', take:'See searches above.', fit:'' },
+  { id:'25-minimal-gallery', name:'Minimal Gallery', url:'https://minimal.gallery/', lic:'insp', good:'Minimal sites.', take:'Nothing.', fit:'Portfolios and agencies.' },
+ ]},
+];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' })[c]);
+document.getElementById('out').innerHTML = groups.map((g) => `
+<h2>${esc(g.title)} (${g.items.length})</h2><p class="sub">${esc(g.sub)}</p>
+<div class="grid">${g.items.map((i) => { const s = S(i.id), l = L[i.lic]; return `
+ <article class="card">
+  <a class="shot" href="${s.long}" target="_blank" rel="noopener" onclick="this.href=this.dataset.ok||this.href"><img src="${s.img}" alt="${esc(i.name)} screenshot" loading="lazy"></a>
+  <div class="body">
+   <h3>${esc(i.name)}</h3>
+   <a class="url" href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.url)}</a>
+   <span class="lic ${l[0]}">${l[1]}</span>
+   <dl>${i.good ? `<dt>What works</dt><dd>${esc(i.good)}</dd>` : ''}${i.take ? `<dt>What to take</dt><dd>${esc(i.take)}</dd>` : ''}${i.fit ? `<dt>Where it fits</dt><dd>${esc(i.fit)}</dd>` : ''}</dl>
+  </div>
+ </article>`; }).join('')}</div>`).join('');
+// some pages had no tall capture; fall back to the viewport shot
+document.querySelectorAll('a.shot').forEach((a) => { const img = new Image(); img.onerror = () => { a.href = a.querySelector('img').src; }; img.src = a.getAttribute('href'); });
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "cpwd-tender-tracker",
+  "version": "1.0.0",
+  "description": "Tracks CPWD e-tender portal tenders (opened / ongoing / completed) into a local DB with a dashboard.",
+  "type": "commonjs",
+  "scripts": {
+    "scrape": "node scraper/scrape.js",
+    "serve": "node server/server.js",
+    "start": "node server/server.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.8.1",
+    "express": "^4.21.2",
+    "playwright": "^1.49.1"
+  }
+}
