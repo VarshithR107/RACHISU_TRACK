@@ -28,8 +28,8 @@ RACHISU_TRACK/
 ├── cpwd_dossier.py           # Build per-tender dossier pages
 ├── cpwd_drawings.py          # Extract & process construction drawings
 ├── cpwd_drawing_extract.py   # Drawing page extraction pipeline
-├── cpwd_ocr.py               # OCR for image-only PDF pages
-├── cpwd_ocr_pass.py          # OCR batch processing pass
+├── cpwd_ocr.py               # RapidOCR for scanned pages inside tender PDFs
+├── cpwd_ocr_pass.py          # Parallel OCR pass over the document corpus
 ├── cpwd_confidence.py        # Confidence scoring for extracted fields
 ├── cpwd_provenance.py        # Provenance tracking (which page a value came from)
 ├── cpwd_salient.py           # Extract salient terms from documents
@@ -106,8 +106,10 @@ cd RACHISU_TRACK
 ### 2. Install Python Dependencies
 
 ```powershell
-pip install playwright python-docx python-pptx openpyxl
+pip install playwright pymupdf rapidocr-onnxruntime python-docx python-pptx openpyxl
 ```
+
+`pymupdf` reads the tender PDFs and `rapidocr-onnxruntime` does the OCR. Its models ship inside the package, so there is nothing else to install (no Tesseract).
 
 Then install the Playwright browser:
 
@@ -282,7 +284,7 @@ Validates the entire corpus — checks database integrity, page counts, field ex
 | Documents DB | 1.38 GB — 957 tenders, 2,604 documents, 253,450 pages |
 | FTS5 index | 253,450 of 253,450 pages indexed |
 | Field values | 22,455 scored (92.5% with page provenance) |
-| OCR | 1,647 pages at mean confidence 0.942 |
+| OCR | 1,647 scanned pages at mean confidence 0.942 (RapidOCR, 130 dpi, at most 8 pages per document) |
 | Accuracy (est. cost) | 93.6% vs portal figures |
 | Accuracy (EMD) | 96.6% vs portal figures |
 
@@ -297,7 +299,7 @@ Validates the entire corpus — checks database integrity, page counts, field ex
 | **Scraper** | Python · Playwright · Chrome |
 | **Database** | SQLite (local) · Supabase/PostgreSQL (production) |
 | **Tender Tracker** | Node.js · Express · better-sqlite3 · Playwright |
-| **OCR** | Tesseract (via Python bindings) |
+| **OCR** | RapidOCR (`rapidocr-onnxruntime`, ONNX models, CPU) on pages rendered by PyMuPDF |
 | **Reports** | HTML dashboards · CSV · Excel (openpyxl) |
 | **Hosting** | OCI VM · Coolify (auto-deploy on `git push`) |
 
