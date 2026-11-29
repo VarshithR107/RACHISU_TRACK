@@ -137,6 +137,19 @@ The web app (`rachisu-app/`) requires a `.env.local` file with Supabase credenti
 
 Required environment variables are listed in `rachisu-app/CLAUDE.md` → "Required Environment Variables".
 
+### 5. Restore the Scraped Data (optional, ~11 GB)
+
+The scraped data (`cpwd_output/`, `cpwd-tender-tracker/data/`) is too large for git and is published as split archives on the [`data-2026-11-29` release](https://github.com/VarshithR107/RACHISU_TRACK/releases/tag/data-2026-11-29). From the repo root, after downloading the parts:
+
+```bash
+sha256sum -c SHA256SUMS.txt                                   # verify downloads
+cat rachisu-core.tar.gz.part* | tar -xzf -                    # DBs, CSVs, dossiers, reports (required)
+cat rachisu-survey-pdfs.tar.part* | tar -xf -                 # survey PDFs (optional)
+cat rachisu-pdfs.tar.part* | tar -xf -                        # raw tender PDFs, 8.6 GB (optional)
+```
+
+On Windows run these in Git Bash. Chrome profiles (`cpwd_profile*/`) are intentionally not published — they are recreated on the first scraper run.
+
 ---
 
 ## ▶️ Running the Project
